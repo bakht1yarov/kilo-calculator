@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMI Calculator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700;800&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f0f4ff;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:'Raleway',sans-serif;padding:20px}
+  .card{background:#fff;border-radius:28px;padding:40px;width:400px;box-shadow:0 20px 60px rgba(79,70,229,.08)}
+  h1{font-size:1.6rem;font-weight:800;color:#1e1b4b;margin-bottom:6px}
+  .sub{color:#94a3b8;font-size:.85rem;font-weight:400;margin-bottom:32px}
+  .toggle{display:flex;background:#f1f5f9;border-radius:12px;padding:4px;margin-bottom:24px;gap:4px}
+  .toggle button{flex:1;padding:8px;border:none;border-radius:9px;font-family:'Raleway',sans-serif;font-weight:600;font-size:.85rem;cursor:pointer;background:transparent;color:#94a3b8;transition:.2s}
+  .toggle button.active{background:#fff;color:#4f46e5;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  .field{margin-bottom:20px}
+  label{display:block;font-size:.82rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+  .input-wrap{position:relative}
+  input{width:100%;border:2px solid #e2e8f0;border-radius:14px;padding:13px 60px 13px 18px;font-family:'Raleway',sans-serif;font-size:1.05rem;color:#1e1b4b;outline:none;transition:.2s;font-weight:500}
+  input:focus{border-color:#4f46e5}
+  .unit{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:.85rem;font-weight:600}
+  .calc-btn{width:100%;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border:none;border-radius:14px;padding:15px;font-family:'Raleway',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;transition:.2s;margin-top:4px}
+  .calc-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(79,70,229,.3)}
+  .result{margin-top:28px;display:none}
+  .bmi-value{font-size:4rem;font-weight:800;text-align:center;line-height:1}
+  .bmi-label{text-align:center;font-size:1.1rem;font-weight:600;margin-top:8px;margin-bottom:20px}
+  .scale{height:12px;border-radius:100px;background:linear-gradient(90deg,#3b82f6,#22c55e,#f59e0b,#ef4444);margin-bottom:8px;position:relative}
+  .needle{position:absolute;top:-4px;width:4px;height:20px;background:#1e1b4b;border-radius:2px;transform:translateX(-50%);transition:.5s}
+  .scale-labels{display:flex;justify-content:space-between;font-size:.7rem;color:#94a3b8}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>BMI Calculator</h1>
+  <p class="sub">Find out your Body Mass Index</p>
+  <div class="toggle">
+    <button class="active" id="mBtn" onclick="setUnit('metric')">Metric (kg/cm)</button>
+    <button id="iBtn" onclick="setUnit('imperial')">Imperial (lb/in)</button>
+  </div>
+  <div class="field"><label>Height</label><div class="input-wrap"><input type="number" id="height" placeholder="175"><span class="unit" id="hUnit">cm</span></div></div>
+  <div class="field"><label>Weight</label><div class="input-wrap"><input type="number" id="weight" placeholder="70"><span class="unit" id="wUnit">kg</span></div></div>
+  <button class="calc-btn" onclick="calc()">Calculate BMI</button>
+  <div class="result" id="result">
+    <div class="bmi-value" id="bmiVal"></div>
+    <div class="bmi-label" id="bmiLbl"></div>
+    <div class="scale"><div class="needle" id="needle"></div></div>
+    <div class="scale-labels"><span>Underweight</span><span>Normal</span><span>Overweight</span><span>Obese</span></div>
+  </div>
+</div>
+<script>
+let unit='metric';
+function setUnit(u){unit=u;document.getElementById('mBtn').className=u==='metric'?'active':'';document.getElementById('iBtn').className=u==='imperial'?'active':'';document.getElementById('hUnit').textContent=u==='metric'?'cm':'in';document.getElementById('wUnit').textContent=u==='metric'?'kg':'lb';document.getElementById('height').placeholder=u==='metric'?'175':'69';document.getElementById('weight').placeholder=u==='metric'?'70':'154'}
+function calc(){
+  let h=parseFloat(document.getElementById('height').value),w=parseFloat(document.getElementById('weight').value);
+  if(!h||!w||h<=0||w<=0)return;
+  let bmi;
+  if(unit==='metric'){bmi=w/((h/100)**2)}
+  else{bmi=(703*w)/(h**2)}
+  bmi=Math.round(bmi*10)/10;
+  const cats=[{max:18.5,label:'Underweight',color:'#3b82f6'},{max:25,label:'Normal weight',color:'#22c55e'},{max:30,label:'Overweight',color:'#f59e0b'},{max:100,label:'Obese',color:'#ef4444'}];
+  const cat=cats.find(c=>bmi<=c.max)||cats[3];
+  document.getElementById('bmiVal').textContent=bmi;
+  document.getElementById('bmiVal').style.color=cat.color;
+  document.getElementById('bmiLbl').textContent=cat.label;
+  document.getElementById('bmiLbl').style.color=cat.color;
+  const pct=Math.min(100,Math.max(0,(bmi-10)/30*100));
+  document.getElementById('needle').style.left=pct+'%';
+  document.getElementById('result').style.display='block';
+}
+</script>
+</body>
+</html>
